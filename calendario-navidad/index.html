@@ -231,7 +231,9 @@ footer p { margin: 0; }
   box-shadow: 0 8px 20px rgba(0,0,0,.18); transform: rotate(-1.5deg);
   display: grid; gap: 10px;
 }
-.polaroid img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: #e9efec; }
+.polaroid img { display: block; width: 100%; height: auto; max-height: 56vh; object-fit: cover; background: #e9efec; }
+#m-body { display: grid; gap: 18px; }
+.mini-drawing { justify-self: center; width: min(230px, 72%); }
 .photo-missing {
   aspect-ratio: 4 / 5; display: grid; place-content: center; justify-items: center; gap: 8px; text-align: center;
   background: repeating-linear-gradient(45deg, #eef2f0 0 10px, #e6ece9 10px 20px);
@@ -256,7 +258,7 @@ footer p { margin: 0; }
   <header>
     <p class="para" id="para">Para ti, mi amor</p>
     <h1>Veinticinco días, <em>veinticinco sorpresas</em></h1>
-    <p class="lead">Cada día de diciembre se abre un regalito: a veces una foto nuestra, a veces un poema, a veces un dibujo. No vale hacer trampas.</p>
+    <p class="lead">Cada día de diciembre se abre un regalito: a veces una foto nuestra con una frase, a veces un poema y a veces las dos cosas. Lo que toca cada día es una sorpresa. No vale hacer trampas.</p>
     <p class="count" id="count" aria-live="polite"></p>
   </header>
 
@@ -267,7 +269,7 @@ footer p { margin: 0; }
   <ul class="legend" aria-label="Qué puede haber dentro">
     <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 6l1.5-2h5L16 6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Foto</li>
     <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 3C11 4 6 10 5 19l2 2c1-6 4-9 8-11-3 0-5 1-7 3 2-6 7-9 12-10z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Poema</li>
-    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z M14 6l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Dibujo</li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Doble: foto y poema</li>
   </ul>
 
   <footer><p id="foot">Hecho a mano, con mucho cariño.</p></footer>
@@ -286,69 +288,6 @@ footer p { margin: 0; }
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-/* ============================================================
-   PERSONALIZA AQUÍ
-   ============================================================ */
-const CONFIG = {
-  para: "Para ti, mi amor",          // Lo que aparece arriba del título
-  firma: "Te quiero",                // Firma al final de cada sorpresa
-  anio: 2026                         // Año de la Navidad
-};
-
-/* Cada día: tipo "poema", "foto", "dibujo" o "carta".
-   - foto: pon la imagen en la carpeta fotos/ con el nombre indicado en src.
-   - dibujo: usa un dibujo de DIBUJOS o pon src: "fotos/mi-dibujo.jpg" para subir uno tuyo. */
-const DIAS = {
-  1:  { tipo: "poema", titulo: "Se abre diciembre", estrofas: [
-        ["Hoy se abre diciembre", "y con él esta puerta;", "detrás de cada día", "te espera una sorpresa."],
-        ["Veinticinco ventanas,", "veinticinco latidos,", "y en todos, aunque no lo veas,", "estás tú conmigo."] ] },
-  2:  { tipo: "foto", src: "fotos/dia-02.jpg", texto: "Nuestra primera foto juntos" },
-  3:  { tipo: "dibujo", dibujo: "arbol", titulo: "Un árbol para los dos", texto: "Este año lo decoramos juntos, ¿vale?" },
-  4:  { tipo: "poema", titulo: "Frío", estrofas: [
-        ["Afuera hace frío,", "lo dice la ventana;", "pero yo tengo tu risa", "para calentar la mañana."],
-        ["No necesito abrigo,", "ni bufanda, ni café:", "me basta con tu mano", "para entrar en calor otra vez."] ] },
-  5:  { tipo: "foto", src: "fotos/dia-05.jpg", texto: "Ese día que no paramos de reír" },
-  6:  { tipo: "dibujo", dibujo: "chocolate", titulo: "Dos tazas, un corazón", texto: "Te debo un chocolate caliente. Hoy mismo, si quieres." },
-  7:  { tipo: "poema", titulo: "Luces", estrofas: [
-        ["Encendieron las luces", "de todas las calles,", "y ninguna brilla", "como tú cuando sales."],
-        ["Rojas, verdes, doradas,", "colgadas en cada esquina;", "yo solo miro tus ojos,", "que son mi luz favorita."] ] },
-  8:  { tipo: "foto", src: "fotos/dia-08.jpg", texto: "Mi foto favorita de ti" },
-  9:  { tipo: "dibujo", dibujo: "munecos", titulo: "Tú y yo, versión nieve", texto: "Aunque nos derritamos, de la mano." },
-  10: { tipo: "poema", titulo: "Carta a Papá Noel", estrofas: [
-        ["Le escribí a Papá Noel", "mi carta de este año;", "fue la carta más corta", "que ha leído en mucho rato."],
-        ["No le pedí juguetes", "ni nada caro;", "le di las gracias por ti,", "que eres mi mejor regalo."] ] },
-  11: { tipo: "foto", src: "fotos/dia-11.jpg", texto: "Un lugar al que quiero volver contigo" },
-  12: { tipo: "dibujo", dibujo: "pinguinos", titulo: "Hasta la bufanda", texto: "Contigo compartiría hasta la bufanda. Bueno, casi todo." },
-  13: { tipo: "poema", titulo: "Nieve", estrofas: [
-        ["Si nevara esta noche", "saldría a buscarte", "solo por ver la nieve", "quedarse en tu pelo un instante."],
-        ["Y aunque aquí no nieve", "(o nieve muy poquito),", "yo igual te miro y pienso", "que todo es más bonito."] ] },
-  14: { tipo: "foto", src: "fotos/dia-14.jpg", texto: "Nosotros, siendo nosotros" },
-  15: { tipo: "dibujo", dibujo: "casita", titulo: "Casa es donde estés tú", texto: "Con la luz encendida, esperándote." },
-  16: { tipo: "poema", titulo: "Villancico pequeño", estrofas: [
-        ["Hay canciones que se cantan", "una vez al año nada más;", "la mía tiene tu nombre", "y la canto sin parar."],
-        ["No tiene campanas,", "ni coro, ni tambor;", "tiene tu risa de fondo,", "y eso suena mejor."] ] },
-  17: { tipo: "foto", src: "fotos/dia-17.jpg", texto: "Qué guapa estabas aquí (como siempre)" },
-  18: { tipo: "dibujo", dibujo: "regalo", titulo: "Tu regalo de hoy", texto: "Vale por un abrazo muy largo. Se puede canjear cuando quieras." },
-  19: { tipo: "poema", titulo: "Cuenta atrás", estrofas: [
-        ["Seis días para Navidad", "y yo los cuento al revés,", "no por los regalos,", "sino por ti, ya lo ves."],
-        ["Que pasen rápido las horas,", "que se den prisa los relojes,", "que quiero llegar al día", "de verte bajo los faroles."] ] },
-  20: { tipo: "foto", src: "fotos/dia-20.jpg", texto: "Un recuerdo que guardo con cariño" },
-  21: { tipo: "dibujo", dibujo: "muerdago", titulo: "Muérdago", texto: "Ya sabes lo que toca cuando estemos debajo." },
-  22: { tipo: "poema", titulo: "Lo que no se envuelve", estrofas: [
-        ["Hay cosas que no caben", "dentro de una caja:", "cómo me miras de lejos,", "cómo dices mi nombre en casa."],
-        ["Esas no se envuelven,", "no llevan lazo ni papel;", "te las doy todos los días", "y hoy te las digo también."] ] },
-  23: { tipo: "foto", src: "fotos/dia-23.jpg", texto: "La próxima foto, mañana en Nochebuena" },
-  24: { tipo: "dibujo", dibujo: "esfera", titulo: "Nochebuena", texto: "El adorno que más quiero colgar este año." },
-  25: { tipo: "carta", titulo: "Feliz Navidad, mi amor", parrafos: [
-        "Si has llegado hasta aquí es que has abierto las veinticinco puertas. Gracias por dejarme sorprenderte cada mañana.",
-        "Este calendario lo hice pensando en ti: en las fotos que nos hemos hecho, en las cosas que me haces sentir y que a veces no sé decir en voz alta.",
-        "No sé qué traerá el año que viene, pero sí sé con quién quiero vivirlo. Contigo, en todas las Navidades que nos queden.",
-        "Feliz Navidad. Eres mi regalo favorito." ] }
-};
-
-/* Orden desordenado de las puertas, como en un calendario de verdad */
-const ORDEN = [7, 18, 3, 22, 11, 1, 15, 24, 9, 20, 25, 5, 13, 2, 17, 10, 23, 6, 14, 19, 4, 21, 12, 8, 16];
-
 /* ============================================================
    DIBUJOS (SVG)
    ============================================================ */
@@ -486,23 +425,152 @@ esfera: `<svg class="drawing" viewBox="0 0 320 320" role="img" aria-label="Un ad
 };
 
 /* ============================================================
+   PERSONALIZA AQUÍ
+   ============================================================ */
+const CONFIG = {
+  para: "Para ti, Isa",              // Lo que aparece arriba del título
+  firma: "Te quiero",                // Firma al final de cada sorpresa
+  anio: 2026,                        // Año de la Navidad
+  semilla: 1412                      // Cambia este número para barajar las sorpresas de otra forma
+};
+
+/* Fotos con su frase. Se reparten al azar entre los días 1 a 24. */
+const FOTOS = [
+  { src: "fotos/sonrisas-al-sol.jpg",     frase: "Tu sonrisa cuando sale el sol. Y la mía, porque estás tú." },
+  { src: "fotos/beso-en-las-alturas.jpg", frase: "Con Madrid a nuestros pies y yo solo mirándote a ti." },
+  { src: "fotos/tu-risa.jpg",             frase: "Así te quiero: despeinada, riéndote y sin posar." },
+  { src: "fotos/helado.jpg",              frase: "Te debo muchos helados más. Este del macaron fue solo el principio." },
+  { src: "fotos/tus-manos.jpg",           frase: "Tus manos, mi sitio favorito para esconderme." },
+  { src: "fotos/cena-de-velas.jpg",       frase: "Aquella noche de velas y corazones. La repetimos cuando quieras." },
+  { src: "fotos/tus-cartas.jpg",          frase: "Guardo todas tus cartas. Esta vez me tocaba escribirte a mí." },
+  { src: "fotos/mananas-lentas.jpg",      frase: "Las mañanas lentas contigo valen más que cualquier plan." },
+  { src: "fotos/templo-de-debod.jpg",     frase: "Atardecer en el Templo de Debod. Tú con esa cara y yo, enamorado." },
+  { src: "fotos/beso-sorpresa.jpg",       frase: "Tus besos por sorpresa son los mejores." },
+  { src: "fotos/cascos.jpg",              frase: "Tú haciendo el tonto y yo sin poder dejar de sonreír." },
+  { src: "fotos/beso.jpg",                frase: "Un beso tuyo y se me olvida todo lo demás." },
+  { src: "fotos/iglesia.jpg",             frase: "Contigo hasta los sitios más tranquilos se sienten especiales." },
+  { src: "fotos/corazon-de-sol.jpg",      frase: "El sol cabía justo dentro de este corazón. El mío también es tuyo." },
+  { src: "fotos/beso-en-la-frente.jpg",   frase: "Un beso en la frente para recordarte que siempre te voy a cuidar." },
+  { src: "fotos/noche-de-verano.jpg",     frase: "Nosotros, siendo nosotros. No cambiaría nada." },
+  { src: "fotos/atardecer-tumbados.jpg",  frase: "Tumbados al atardecer, sin prisa, sin nada más que nosotros." },
+  { src: "fotos/museo.jpg",               frase: "La obra de arte más bonita de la sala no estaba colgada en la pared." },
+  { src: "fotos/mirador.jpg",             frase: "Desde ahí arriba todo se veía pequeño, menos lo que siento por ti." }
+];
+
+/* Poemas. También se reparten al azar. */
+const POEMAS = [
+  { titulo: "Detrás de cada puerta", estrofas: [
+    ["Detrás de cada puerta", "hay algo que escondí:", "un recuerdo, una foto,", "un trocito de mí."],
+    ["Y aunque cambie la sorpresa", "cada día al abrir,", "lo que hay dentro es lo mismo:", "que no sé vivir sin ti."] ] },
+  { titulo: "Frío", estrofas: [
+    ["Afuera hace frío,", "lo dice la ventana;", "pero yo tengo tu risa", "para calentar la mañana."],
+    ["No necesito abrigo,", "ni bufanda, ni café:", "me basta con tu mano", "para entrar en calor otra vez."] ] },
+  { titulo: "Luces", estrofas: [
+    ["Encendieron las luces", "de todas las calles,", "y ninguna brilla", "como tú cuando sales."],
+    ["Rojas, verdes, doradas,", "colgadas en cada esquina;", "yo solo miro tus ojos,", "que son mi luz favorita."] ] },
+  { titulo: "Carta a Papá Noel", estrofas: [
+    ["Le escribí a Papá Noel", "mi carta de este año;", "fue la carta más corta", "que ha leído en mucho rato."],
+    ["No le pedí juguetes", "ni nada caro;", "le di las gracias por ti,", "que eres mi mejor regalo."] ] },
+  { titulo: "Nieve", estrofas: [
+    ["Si nevara esta noche", "saldría a buscarte", "solo por ver la nieve", "quedarse en tu pelo un instante."],
+    ["Y aunque aquí no nieve", "(o nieve muy poquito),", "yo igual te miro y pienso", "que todo es más bonito."] ] },
+  { titulo: "Villancico pequeño", estrofas: [
+    ["Hay canciones que se cantan", "una vez al año nada más;", "la mía tiene tu nombre", "y la canto sin parar."],
+    ["No tiene campanas,", "ni coro, ni tambor;", "tiene tu risa de fondo,", "y eso suena mejor."] ] },
+  { titulo: "Lo que no se envuelve", estrofas: [
+    ["Hay cosas que no caben", "dentro de una caja:", "cómo me miras de lejos,", "cómo dices mi nombre en casa."],
+    ["Esas no se envuelven,", "no llevan lazo ni papel;", "te las doy todos los días", "y hoy te las digo también."] ] },
+  { titulo: "Cuenta atrás", estrofas: [
+    ["Cuento los días que faltan", "para Navidad, ya lo ves,", "no por los regalos,", "sino por ti, otra vez."],
+    ["Que pasen rápido las horas,", "que se den prisa los relojes,", "que quiero llegar al día", "de verte bajo los faroles."] ] },
+  { titulo: "Tus gafas", estrofas: [
+    ["Te pones las gafas rojas", "y el mundo se vuelve más claro;", "no para ti, sino para mí,", "que te miro embobado."],
+    ["Dices que sin ellas", "todo se te desdibuja;", "a mí sin ti me pasa igual:", "me pierdo, como sin brújula."] ] },
+  { titulo: "Las mejores vistas", estrofas: [
+    ["Hemos subido a terrazas,", "visto atardecer en Debod,", "comido helado con vistas,", "y siempre ganaba yo:"],
+    ["porque mientras todos miraban", "la ciudad desde allí arriba,", "yo te miraba a ti,", "que eres mi mejor vista."] ] },
+  { titulo: "Tus brazos", estrofas: [
+    ["Si me dieran a elegir", "un sitio donde quedarme,", "no elegiría ningún viaje:", "tus brazos, sin marcharme."],
+    ["Ahí no hace frío,", "ahí el reloj no corre,", "ahí se me olvida todo", "menos tu nombre."] ] },
+  { titulo: "Mi regalo", estrofas: [
+    ["Este año no he sabido", "qué regalarte, la verdad:", "tienes todo lo que quieres", "y me tienes a mí además."],
+    ["Así que te doy estos días,", "estas fotos, estos versos,", "y una promesa pequeñita:", "seguir sumando recuerdos."] ] }
+];
+
+/* El día 25 es siempre el mismo: la carta final. */
+const FINAL = {
+  titulo: "Feliz Navidad, Isa",
+  foto: { src: "fotos/algun-dia.jpg", frase: "Algún día, de verdad." },
+  parrafos: [
+    "Si has llegado hasta aquí es que has abierto las veinticinco puertas. Gracias por dejarme sorprenderte cada mañana.",
+    "Tú me has escrito cartas preciosas y las guardo todas. Esta vez quería ser yo el que te dijera lo que siento, aunque sea con fotos y versos.",
+    "Contigo cada sitio se vuelve especial: un mirador, un helado, un atardecer tumbados en el césped. No sé qué traerá el año que viene, pero sí sé con quién quiero vivirlo.",
+    "Feliz Navidad, mi amor. Eres mi regalo favorito."
+  ]
+};
+
+/* Orden desordenado de las puertas, como en un calendario de verdad */
+const ORDEN = [7, 18, 3, 22, 11, 1, 15, 24, 9, 20, 25, 5, 13, 2, 17, 10, 23, 6, 14, 19, 4, 21, 12, 8, 16];
+
+/* Reparto al azar (siempre igual para la misma semilla, así no cambia al recargar) */
+function azar(seed) {
+  return function () {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function barajar(lista, rnd) {
+  const a = lista.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function repartir() {
+  const rnd = azar(CONFIG.semilla);
+  const dias = 24;
+  // foto + ambas = nº de fotos; poema + ambas = nº de poemas; foto + poema + ambas = 24
+  const ambas = Math.max(0, FOTOS.length + POEMAS.length - dias);
+  const soloFoto = Math.max(0, FOTOS.length - ambas);
+  const soloPoema = Math.max(0, dias - soloFoto - ambas);
+  const tipos = barajar([].concat(
+    Array(soloFoto).fill("foto"), Array(ambas).fill("ambas"), Array(soloPoema).fill("poema")
+  ), rnd).slice(0, dias);
+  const fotos = barajar(FOTOS, rnd), poemas = barajar(POEMAS, rnd), dibujos = barajar(Object.keys(DIBUJOS), rnd);
+  let f = 0, p = 0, d = 0;
+  const out = {};
+  tipos.forEach((tipo, i) => {
+    const dia = { tipo };
+    if (tipo !== "poema") dia.foto = fotos[f++ % fotos.length];
+    if (tipo !== "foto") dia.poema = poemas[p++ % poemas.length];
+    if (tipo === "poema") dia.dibujo = dibujos[d++ % dibujos.length];
+    out[i + 1] = dia;
+  });
+  out[25] = { tipo: "carta", ...FINAL };
+  return out;
+}
+
+const DIAS = repartir();
+
+/* ============================================================
    Lógica
    ============================================================ */
 const ICONOS = {
   foto: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 6l1.5-2h5L16 6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
   poema: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 3C11 4 6 10 5 19l2 2c1-6 4-9 8-11-3 0-5 1-7 3 2-6 7-9 12-10z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
-  dibujo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z M14 6l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+  ambas: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
   carta: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'
 };
-const NOMBRE_TIPO = { foto: "Foto", poema: "Poema", dibujo: "Dibujo", carta: "Carta" };
+const NOMBRE_TIPO = { foto: "Foto", poema: "Poema", ambas: "Foto y poema", carta: "Carta" };
+const ETIQUETA = { foto: "Foto", poema: "Poema", ambas: "Doble", carta: "Carta" };
 const LOCK = '<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="#2a1d14" opacity=".55"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#2a1d14" stroke-opacity=".55" stroke-width="2.4"/></svg>';
 const WRAPS = ["w-kraft", "w-red", "w-green", "w-snow"];
 
 const $ = (id) => document.getElementById(id);
 const preview = location.hash === "#prueba";
 const store = {
-  get() { try { return JSON.parse(localStorage.getItem("adviento-abiertas") || "[]"); } catch (e) { return []; } },
-  add(n) { try { const s = new Set(store.get()); s.add(n); localStorage.setItem("adviento-abiertas", JSON.stringify([...s])); } catch (e) {} }
+  get() { try { return JSON.parse(localStorage.getItem("adviento-isa") || "[]"); } catch (e) { return []; } },
+  add(n) { try { const s = new Set(store.get()); s.add(n); localStorage.setItem("adviento-isa", JSON.stringify([...s])); } catch (e) {} }
 };
 
 function hoy() { const d = new Date(); d.setHours(0, 0, 0, 0); return d; }
@@ -537,7 +605,7 @@ function pintarPuertas() {
     if (esHoy(n) && !abiertas.has(n)) b.classList.add("today");
     if (ok && abiertas.has(n)) {
       b.classList.add("opened");
-      b.innerHTML = `<span class="inside"><span class="n">${n}</span>${ICONOS[d.tipo]}<span class="k">${NOMBRE_TIPO[d.tipo]}</span></span>`;
+      b.innerHTML = `<span class="inside"><span class="n">${n}</span>${ICONOS[d.tipo]}<span class="k">${ETIQUETA[d.tipo]}</span></span>`;
       b.setAttribute("aria-label", `Día ${n}: ${NOMBRE_TIPO[d.tipo].toLowerCase()}, volver a ver`);
     } else {
       b.innerHTML = `<span class="tag">${n}${big ? "<small>Navidad</small>" : ""}</span>${ok ? "" : LOCK}`;
@@ -586,24 +654,26 @@ function mostrar(n) {
   const body = $("m-body");
   let titulo = d.titulo || "";
 
-  if (d.tipo === "poema") {
-    body.innerHTML = `<div class="poem">${d.estrofas.map((e) => `<p>${e.map(escapar).join("<br>")}</p>`).join("")}</div>`;
+  const fotoHTML = (f) => `<figure class="polaroid" style="margin:0"><img src="${escapar(f.src)}" alt="${escapar(f.frase)}"><figcaption class="caption">${escapar(f.frase)}</figcaption></figure>`;
+  const poemaHTML = (p) => `<div class="poem">${p.estrofas.map((e) => `<p>${e.map(escapar).join("<br>")}</p>`).join("")}</div>`;
+
+  if (d.tipo === "foto") {
+    titulo = "";
+    body.innerHTML = fotoHTML(d.foto);
+  } else if (d.tipo === "poema") {
+    titulo = d.poema.titulo;
+    body.innerHTML = `<div class="drawing-frame mini-drawing">${DIBUJOS[d.dibujo]}</div>${poemaHTML(d.poema)}`;
+  } else if (d.tipo === "ambas") {
+    titulo = d.poema.titulo;
+    body.innerHTML = fotoHTML(d.foto) + poemaHTML(d.poema);
   } else if (d.tipo === "carta") {
-    body.innerHTML = `<div class="letter">${d.parrafos.map((p) => `<p>${escapar(p)}</p>`).join("")}</div>`;
-  } else if (d.tipo === "foto") {
-    titulo = titulo || "Un recuerdo nuestro";
-    body.innerHTML = `<figure class="polaroid" style="margin:0"><img alt="${escapar(d.texto)}"><figcaption class="caption">${escapar(d.texto)}</figcaption></figure>`;
-    const img = body.querySelector("img");
-    img.onerror = () => {
-      img.outerHTML = `<div class="photo-missing">${ICONOS.foto}<span>Aquí irá nuestra foto</span><code>${escapar(d.src)}</code></div>`;
-    };
-    img.src = d.src;
-  } else if (d.tipo === "dibujo") {
-    const arte = d.src
-      ? `<img class="drawing" src="${escapar(d.src)}" alt="${escapar(d.titulo)}">`
-      : DIBUJOS[d.dibujo];
-    body.innerHTML = `<div class="drawing-frame">${arte}</div><p class="caption" style="margin-top:14px">${escapar(d.texto)}</p>`;
+    body.innerHTML = fotoHTML(d.foto) + `<div class="letter">${d.parrafos.map((p) => `<p>${escapar(p)}</p>`).join("")}</div>`;
   }
+  body.querySelectorAll("img").forEach((img) => {
+    img.onerror = () => {
+      img.outerHTML = `<div class="photo-missing">${ICONOS.foto}<span>Aquí irá nuestra foto</span><code>${escapar(img.getAttribute("src"))}</code></div>`;
+    };
+  });
   $("m-title").textContent = titulo;
   $("m-title").hidden = !titulo;
   $("m-firma").textContent = `— ${CONFIG.firma}`;
