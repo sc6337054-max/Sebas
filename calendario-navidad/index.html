@@ -246,6 +246,35 @@ footer p { margin: 0; }
 .drawing-frame { transform: rotate(1deg); box-shadow: 0 8px 20px rgba(0,0,0,.2); border-radius: 14px; }
 .firma { margin: 0; text-align: right; font-family: var(--f-hand); font-size: 24px; color: var(--ribbon); }
 
+/* Aviso de puerta nueva */
+.aviso {
+  justify-self: center; width: min(560px, 100%); margin: 0;
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  padding: 14px 16px; border-radius: 14px;
+  background: var(--snow); color: var(--ink);
+  box-shadow: 0 10px 30px rgba(0,0,0,.35), 0 0 0 3px var(--gold);
+  animation: llega .6s cubic-bezier(.2,.9,.3,1.3);
+}
+.aviso .campana { width: 38px; height: 38px; flex: none; color: var(--ribbon); transform-origin: 50% 10%; animation: ring .45s ease-in-out 6 alternate; }
+.aviso .txt { flex: 1 1 200px; min-width: 0; }
+.aviso b { display: block; font-family: var(--f-display); font-weight: 400; font-size: 19px; line-height: 1.2; }
+.aviso span { font-size: 14px; color: var(--ink-soft); }
+.aviso button {
+  border: 0; cursor: pointer; padding: 10px 16px; border-radius: 999px;
+  background: var(--ribbon); color: #fff; font: 700 14px var(--f-body);
+}
+.aviso button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+@keyframes llega { from { transform: translateY(-12px) scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.avisos-cal {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 2px;
+  color: var(--gold); font-weight: 700; font-size: 14px; text-decoration: none;
+  padding: 6px 12px; border-radius: 999px; border: 1px dashed rgba(227,182,90,.5);
+}
+.avisos-cal:hover { background: rgba(227,182,90,.12); }
+.avisos-cal:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.avisos-cal svg { width: 16px; height: 16px; }
+
 /* Guirnalda de luces */
 .lights {
   position: relative; z-index: 2; height: 46px; margin-bottom: -10px;
@@ -312,7 +341,14 @@ footer p { margin: 0; }
     <h1>Veinticinco días, <em>veinticinco sorpresas</em></h1>
     <p class="lead">Cada día de diciembre se abre un regalito: a veces una foto nuestra con una frase, a veces un poema y a veces las dos cosas. Lo que toca cada día es una sorpresa, hasta llegar a Nochebuena y Navidad. No vale hacer trampas.</p>
     <p class="count" id="count" aria-live="polite"></p>
+    <a class="avisos-cal" id="avisos-cal" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a1.5 1.5 0 0 1 1.5 1.5v.6A6 6 0 0 1 18 11v4l2 2.5H4L6 15v-4a6 6 0 0 1 4.5-5.9v-.6A1.5 1.5 0 0 1 12 3z M9.5 19.5a2.5 2.5 0 0 0 5 0" fill="currentColor"/></svg>Recibir un aviso cada día en mi calendario</a>
   </header>
+
+  <div class="aviso" id="aviso" role="status" hidden>
+    <svg class="campana" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a1.5 1.5 0 0 1 1.5 1.5v.6A6 6 0 0 1 18 11v4l2 2.5H4L6 15v-4a6 6 0 0 1 4.5-5.9v-.6A1.5 1.5 0 0 1 12 3z M9.5 19.5a2.5 2.5 0 0 0 5 0" fill="currentColor"/></svg>
+    <div class="txt"><b id="aviso-t"></b><span id="aviso-s"></span></div>
+    <button type="button" id="aviso-b">Abrirla</button>
+  </div>
 
   <p class="preview-banner" id="preview" hidden>Modo prueba: todas las puertas están abiertas</p>
 
@@ -493,7 +529,9 @@ const CONFIG = {
   para: "Para ti, Isa",              // Lo que aparece arriba del título
   firma: "Te quiero",                // Firma al final de cada sorpresa
   anio: 2026,                        // Año de la Navidad
-  semilla: 1412                      // Cambia este número para barajar las sorpresas de otra forma
+  semilla: 1412,                     // Cambia este número para barajar las sorpresas de otra forma
+  horaAviso: "09:00",                // Hora del aviso diario en el calendario
+  enlace: ""                         // Enlace al calendario, para ponerlo en los avisos
 };
 
 /* Fotos con su frase. Se reparten al azar entre los días 1 a 24. */
@@ -752,6 +790,7 @@ function cerrar() {
   document.body.style.overflow = "";
   pintarPuertas();
   pintarCuenta();
+  if (!preview) pintarAviso();
   if (ultimoBoton) {
     const n = ultimoBoton.dataset.dia;
     const nuevo = document.querySelector(`.door[data-dia="${n}"]`);
@@ -768,6 +807,47 @@ $("para").textContent = CONFIG.para;
 $("preview").hidden = !preview;
 pintarCuenta();
 pintarPuertas();
+pintarAviso();
+
+/* Aviso de puerta nueva */
+function pintarAviso() {
+  const av = $("aviso");
+  const h = hoy();
+  const abiertas = new Set(store.get());
+  let n = null;
+  if (h.getFullYear() === CONFIG.anio && h.getMonth() === 11 && h.getDate() <= 25) n = h.getDate();
+  if (preview && n === null) n = 1;
+  if (n === null || (abiertas.has(n) && !preview)) { av.hidden = true; return; }
+  $("aviso-t").textContent = n === 25 ? "¡Feliz Navidad! Hoy se abre la puerta grande"
+    : n === 24 ? "Nochebuena: tienes una sorpresa nueva"
+    : "Tienes una sorpresa nueva";
+  $("aviso-s").textContent = preview && n === 1 ? "Así se verá el aviso cada mañana: hoy se abre la puerta 1." : `Hoy se abre la puerta ${n}.`;
+  $("aviso-b").onclick = () => {
+    const b = document.querySelector(`.door[data-dia="${n}"]`);
+    if (b) { b.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" }); abrir(n, b); }
+  };
+  av.hidden = false;
+}
+
+/* Avisos diarios en Google Calendar: un evento que se repite del 1 al 25 */
+(function enlaceCalendario() {
+  const a = $("avisos-cal");
+  const [hh, mm] = CONFIG.horaAviso.split(":").map(Number);
+  const pad = (x) => String(x).padStart(2, "0");
+  const ini = `${CONFIG.anio}1201T${pad(hh)}${pad(mm)}00`;
+  const fin = `${CONFIG.anio}1201T${pad(hh)}${pad((mm + 15) % 60)}00`;
+  const detalles = "Hay una puerta nueva en tu calendario de Adviento. ¡Ábrela!" + (CONFIG.enlace ? "\n\n" + CONFIG.enlace : "");
+  const p = new URLSearchParams({
+    action: "TEMPLATE",
+    text: "🎁 Nuestro Adviento: ¡puerta nueva!",
+    dates: `${ini}/${fin}`,
+    ctz: "Europe/Madrid",
+    details: detalles,
+    recur: "RRULE:FREQ=DAILY;COUNT=25"
+  });
+  a.href = "https://calendar.google.com/calendar/render?" + p.toString();
+  a.hidden = diasHasta(fechaDe(25)) < 0;
+})();
 
 /* Luces */
 (function luces() {
