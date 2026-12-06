@@ -18,6 +18,7 @@ licencia que permite el uso comercial).
 | `scripts/musica.py` | Música original sintetizada (115 BPM, La mayor). |
 | `scripts/mezcla.py` | Efectos de sonido sincronizados con la animación y mezcla (voz, música con *ducking*, efectos). |
 | `scripts/componer.py` | Escalado a 1080 × 1920, barrido, pantalla dividida, textos, subtítulos y exportación H.264/AAC. |
+| `scripts/portada.py` | Portada 1080 × 1920 (fotograma 300 + rótulos). |
 | `blender/escena_zeavola.blend` | Escena de Blender lista para abrir y editar (estado del fotograma 0). |
 | `audio/` | Pistas: frases de voz, `musica.wav`, `efectos.wav`, `voz_pista.wav`, `mezcla_final.wav`, `tiempos.json`. |
 | `fuentes/` | Montserrat (OFL) y su licencia. |
@@ -37,10 +38,11 @@ python3 render.py --frames 0-599 --out ../render/principal --pct 67 --spp 16
 python3 voz.py RUTA_MODELOS ../audio
 python3 musica.py ../audio/musica.wav
 python3 mezcla.py ../audio
-ffmpeg -i ../audio/mezcla_previa.wav -af "volume=7.3dB,alimiter=limit=0.82:level=false" ../audio/mezcla_final.wav
+ffmpeg -i ../audio/mezcla_previa.wav -af "volume=7.3dB,alimiter=limit=0.82:attack=3:release=60:level=false" -c:a pcm_s24le ../audio/mezcla_final.wav
 # 3) composición y exportación
 python3 componer.py --frames ../render/principal --antes ../render/antes --audio ../audio/mezcla_final.wav \
     --font ../fuentes/Montserrat.ttf --out ../../anuncio_zeavola_20s.mp4
+python3 portada.py --frame ../render/principal/0300.png --font ../fuentes/Montserrat.ttf --out ../../portada.png
 ```
 
 Para una previsualización rápida: `python3 render.py --frames 0-599 --pct 14 --spp 3 --nohair --out prev`.

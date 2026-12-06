@@ -35,7 +35,7 @@ TITULOS = [
     (0.00, 1.15, "¿OTRA VEZ?", 118, "pop"),
     (3.00, 4.30, "Hay una *SOLUCIÓN*", 84, "pop"),
     (7.00, 9.60, "30 × 50 cm", 104, "slide"),
-    (12.40, 14.00, "Práctica y bonita", 80, "pop"),
+    (12.00, 13.00, "Práctica y bonita", 80, "pop"),
     (15.45, 16.85, "Un pequeño cambio|para su día a día", 56, "fade_alto"),
     (17.00, 19.00, "DESCÚBRELA EN *AMAZON*", 70, "pop"),
 ]
@@ -257,8 +257,7 @@ def compose(f, a, vign):
         al = smooth((f - 422) / 5) * (1 - smooth((f - 452) / 8))
         place(canvas, cached_text("ANTES", 74, fp), 270, 470, 1.0, al * (1 if f < 452 else 1 - smooth((f - 450) / 4)))
         place(canvas, cached_text("DESPUÉS", 74, fp), 810, 470, 1.0, al)
-        lab = cached_text("Demostración ilustrativa", 36, fp, 600)
-        place(canvas, lab, W / 2, 1460, 1.0, al * 0.9)
+        pill(canvas, "Demostración ilustrativa", fp, W / 2, 1440, 32, al * 0.95, anchor="ct")
     # ---------------- flecha hacia el enlace (18-19,6 s)
     if 540 <= f < 590:
         k = smooth((f - 540) / 6) * (1 - smooth((f - 584) / 6))

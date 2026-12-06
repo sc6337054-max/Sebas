@@ -185,7 +185,7 @@ def main(adir):
     add(sfx, whoosh(0.4), 13.85, 0.22)
     add(sfx, whoosh(0.5, up=False), 14.95, 0.18)
     # textos
-    for t in (0.05, 7.0, 12.4, 17.0):
+    for t in (0.05, 7.0, 12.0, 17.0):
         add(sfx, pop(), t, 0.12)
     add(sfx, chime(), 19.0, 0.12)
 
